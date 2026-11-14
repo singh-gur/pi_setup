@@ -15,7 +15,8 @@
     "kaneo-tracker": true,
     "stl-to-scad": true,
     "design-scad": true,
-    "resume-builder": true
+    "resume-builder": true,
+    "design-solidcraft": true
   },
   "https://github.com/vercel-labs/agent-browser": {
     "agent-browser": true
