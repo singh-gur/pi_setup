@@ -20,6 +20,7 @@
     "npm:@juicesharp/rpiv-todo": true,
     "npm:pi-condense": false,
     "npm:pi-open-tui": true,
-    "npm:pi-antigravity": true
+    "npm:pi-antigravity": false,
+    "npm:@estebanforge/pi-antigravity-bridge": true
   }
 }
