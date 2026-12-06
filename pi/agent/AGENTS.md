@@ -99,3 +99,26 @@ Four optional native specialists are installed under `agents/workbench/` by the 
 - Treat repo-scoped `AGENTS.md` updates like normal documentation edits: read before modifying, keep changes minimal, preserve the file's structure and tone, and do not change unrelated guidance
 - Do not make speculative policy edits. Only document behavior, constraints, and workflows that are actually present in the repository after the finalized changes
 - If no repo-scoped `AGENTS.md` exists, do not create one unless the user explicitly asks for it
+
+## Infrastructure & Systems
+
+Reference setups by name so future sessions inherit their architecture, deployment conventions, and operational boundaries without re-explaining them. Keep entries limited to architecture, tooling, and conventions (no secrets, IPs, domains, or private repo URLs).
+
+### `truenas stack`
+
+- **Host & Hardware**: TrueNAS SCALE on `x86_64` with an NVIDIA V100 32GB GPU.
+- **Workload Placement**: Run standard apps from the TrueNAS app catalog (including Arcane for container management). Deploy apps unavailable in the TrueNAS catalog and personal/custom apps as Docker Compose stacks through Arcane (sometimes via GitOps).
+- **Storage**: Persistent app data lives on ZFS pools/datasets under `/mnt/ssd_data/app_data`.
+- **Ingress & Networking**: Exposure uses `cloudflared` tunnels or a Caddy reverse proxy running on the firewall.
+- **Agent Boundary**: Author configs, Compose files, and instructions only — do not SSH into TrueNAS or call TrueNAS/Arcane APIs unless explicitly requested.
+
+### `k8s stack`
+
+- **Cluster & Hardware**: 7-node k3s cluster (3 control-plane, 4 worker) on `amd64` Ubuntu LTS with `containerd` and no control-plane scheduling taints; cluster upgrades are managed via `system-upgrade-controller`, and Rancher is installed.
+- **Networking & Ingress**: k3s built-in networking and ServiceLB (`svclb-*`), with `traefik` as the default `IngressClass` (Traefik and Gateway API CRDs are present, with no `GatewayClass` configured). No `cert-manager` is installed.
+- **Storage**: `longhorn` (replicated block storage, `Immediate` binding) and `local-path` (node-local, `WaitForFirstConsumer`). Both StorageClasses are marked default, so always set `storageClassName` explicitly in PVCs and Helm values.
+- **Deployment Workflow**: ArgoCD (running in the `default` namespace with automated sync) using the App-of-Apps pattern with upstream Helm charts and values overrides.
+- **Secrets Pattern**: Charts should reference pre-existing, hand-created Kubernetes Secrets (e.g., `existingSecret`). Wire the secret reference in Helm values and list only the required Secret name, namespace, and key names; do not generate Secret manifests or commit secret values.
+- **Agent Boundaries**:
+  - **GitOps Only**: Make all cluster changes through GitOps (Helm/ArgoCD manifests in Git); never run mutating `kubectl apply`, `edit`, or `patch`.
+  - **Read-Only Inspection**: Read-only cluster inspection via `mcp__kubernetes` or read-only `kubectl` is allowed for debugging and discovery, strictly honoring the global rule never to read or inspect Kubernetes Secrets.
