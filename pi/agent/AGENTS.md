@@ -24,6 +24,7 @@ These rules apply to all pi agents and sessions.
 - **Keep Edits Precise**: Make the smallest reasonable change that satisfies the request
 - **Batch Related Edits**: When changing multiple separate locations in the same file, prefer one `edit` call with multiple replacements rather than many small edit calls
 - **Keep Replacements Minimal**: Make `edit` replacements as small as possible while still being unique and safe
+- **Ask Questions via Ask-User Tools**: When you need input from the user (clarifications, decisions, choices, confirmations), use the available ask-user tool (e.g. `ask_user`) instead of printing questions in plain text and waiting for a free-form reply; batch related questions into one form, offer choices with a recommendation where sensible, and fall back to plain text only when no such tool is available
 - **Parallel Calls**: When making multiple independent tool calls, invoke them in parallel when possible
 - **Sequential Only When Needed**: Chain bash commands with `&&` only when operations depend on each other
 
