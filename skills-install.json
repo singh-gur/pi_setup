@@ -16,7 +16,8 @@
     "stl-to-scad": true,
     "design-scad": true,
     "resume-builder": true,
-    "design-solidcraft": true
+    "design-solidcraft": true,
+    "session-audit": true
   },
   "https://github.com/vercel-labs/agent-browser": {
     "agent-browser": true
